@@ -29,13 +29,13 @@ class FressnapfDESpider(Spider):
 
             item = DictParser.parse(location)
             item["ref"] = item.pop("name")
-            item["addr_full"] = location["address"]["formattedAddress"]
-            item["state"] = location["address"].get("region", {}).get("name")
-            item["phone"] = location["address"].get("phone")
-            item["email"] = location["address"].get("email")
-            item["street_address"] = merge_address_lines(
-                [location["address"].get("line1"), location["address"].get("line2")]
-            )
+            # A few new stores have no address yet, only coordinates
+            address = location.get("address", {})
+            item["addr_full"] = address.get("formattedAddress")
+            item["state"] = address.get("region", {}).get("name")
+            item["phone"] = address.get("phone")
+            item["email"] = address.get("email")
+            item["street_address"] = merge_address_lines([address.get("line1"), address.get("line2")])
             item["opening_hours"] = OpeningHours()
             for rule in location.get("openingHours", {}).get("weekDayOpeningList", []):
                 if rule["closed"] is True:
